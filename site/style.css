@@ -1,0 +1,82 @@
+:root{color-scheme:light dark;
+  --bg:light-dark(#ffffff,#240c0e);--ink:light-dark(#1d1113,#fdf0ea);--soft:light-dark(#6a5558,#d3b5ae);--line:light-dark(#e3d5d3,#54292c);
+  --red:light-dark(#a8161c,#ff8a80);--mark:light-dark(#fdeecb,#4d2f12);--band:#a8161c;--stone:light-dark(#1d1113,#0d0405)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:1.5rem}
+body{margin:0;background:var(--bg);color:var(--ink);font:1.125rem/1.6 "Sofia Sans",system-ui,sans-serif;overflow-wrap:break-word}
+h1,h2,h3,h4,h5,h6,p,ul{margin:0;padding:0}ul{list-style:none}
+h1,h2,h3,h4,h5,h6,.name{font-family:"Sofia Sans Extra Condensed","Arial Narrow",sans-serif;font-weight:800;line-height:1.08;text-wrap:balance}
+a{color:inherit;text-decoration-color:var(--red);text-decoration-thickness:1px;text-underline-offset:3px}
+a:hover{color:var(--red)}
+:focus-visible{outline:3px solid light-dark(#0b57d0,#ffd27a);outline-offset:2px}
+.in{max-width:1120px;margin:auto;padding-inline:16px}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.skip{position:absolute;inset:0 auto auto 0;padding:10px 16px;background:var(--bg);transform:translateY(-120%)}.skip:focus{transform:none}
+
+header{background:var(--band);color:#fff}
+header .in{display:flex;flex-wrap:wrap;gap:4px 24px;align-items:center;justify-content:space-between;padding-block:12px}
+header a{color:#fff;text-decoration:none;padding-block:6px}header a:hover{color:#fff;text-decoration:underline;text-decoration-color:currentcolor}
+header :focus-visible,footer :focus-visible{outline-color:#fff}
+.name{font-size:2.25rem}
+header nav{display:flex;gap:20px;font-weight:600}
+
+main{padding-block:28px 56px}
+h1{font-size:clamp(2.125rem,1.4rem + 2.6vw,3.25rem)}
+.crumbs{color:var(--soft);font-size:1rem;margin-bottom:14px}
+.head{margin-bottom:26px}.head .alone{padding:0;margin:0 0 6px}.part{color:var(--soft);font-weight:600}
+article h2{font-size:1.875rem;margin:44px 0 14px}article h3{font-size:1.5rem;margin:34px 0 12px}
+article h4,article h5,article h6{font-size:1.3125rem;margin:28px 0 10px}
+.head,.body{max-width:46rem}
+.par{position:relative;padding-inline-start:3rem;margin-block:.85em}
+.par>p{text-wrap:pretty;hyphens:auto;max-width:62ch}
+.no{position:absolute;inset:.15em auto auto 0;width:2.25rem;text-align:end;font-size:.875rem;color:var(--soft);text-decoration:none}
+.no:hover{text-decoration:underline}
+:target{scroll-margin-top:1.5rem}
+.par:target,.par:has(>:target),h1:target,h2:target,h3:target,h4:target,.pg:target,.notes li:target{background:var(--mark);box-shadow:0 0 0 6px var(--mark)}
+.pg{font-size:.75em;font-weight:400;font-style:normal;color:var(--soft);border:1px solid var(--line);border-radius:3px;padding:0 .35em;margin-inline-end:.2em;font-family:"Sofia Sans",system-ui,sans-serif}
+.alone,.star{padding-inline-start:3rem;margin-block:1em;color:var(--soft)}
+sup{font-size:.72em;line-height:0;font-weight:600}sup a{text-decoration:none;color:var(--red);padding-inline:.15em}
+.notes{border-top:1px solid var(--line);margin-top:48px;font-size:1rem}.notes h2{margin-top:24px}.notes li{margin-block:.6em;max-width:66ch}
+.notes li>a:first-child{color:var(--red);font-weight:700;text-decoration:none;margin-inline-end:.3em}
+
+.toc{border:solid var(--line);border-width:1px 0;padding-block:16px 18px;margin-bottom:30px;font-size:1rem;line-height:1.4}
+.toc h2{font-size:1.375rem;margin:0 0 8px}
+.toc li{padding-block:5px}.toc a{text-decoration-color:var(--line)}
+.toc li ul{padding-inline-start:1.25rem}
+.services{display:flex;flex-wrap:wrap;gap:2px 14px;color:var(--soft)}.services a{padding-block:2px}
+.step{display:flex;justify-content:space-between;gap:24px;border-top:1px solid var(--line);margin-top:48px;padding-top:18px;line-height:1.35}
+.step a{max-width:24rem;text-decoration:none;font-weight:600}.step a:hover{text-decoration:underline}.step a:last-child{text-align:end}
+
+.table{overflow-x:auto;max-width:100%}
+table{border-collapse:collapse;font-size:1rem;line-height:1.4}
+th,td{border-bottom:1px solid var(--line);padding:7px 14px 7px 0;text-align:start;vertical-align:top}
+th{color:var(--soft);font-weight:600}td:last-child,th:last-child{padding-inline-end:0}
+
+.list li{padding-block:5px;line-height:1.35}.list a{display:inline-block;text-decoration:none}.list a:hover{text-decoration:underline}.list b{white-space:nowrap;margin-inline-end:.25em}
+.group{margin-top:28px}
+.lead{max-width:58ch;margin-top:12px;font-size:1.25rem;line-height:1.45}
+#find{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin-block:24px 8px}
+#find input{width:6.5rem}
+input,button{font:600 1.0625rem/1.2 "Sofia Sans",system-ui,sans-serif;min-height:44px;padding:0 14px;border-radius:4px}
+input{border:1px solid var(--soft);background:var(--bg);color:var(--ink)}
+button{border:0;background:var(--band);color:#fff;cursor:pointer}button:hover{background:#8a1116}
+.groups{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,19rem),1fr));gap:36px 40px;border-top:1px solid var(--line);margin-top:32px;padding-top:32px}
+.groups h2{font-size:1.875rem;margin-bottom:6px}.groups h2 a{text-decoration:none}.groups h2 a:hover{text-decoration:underline}
+.groups li{font-size:1rem}
+.printed h1{margin-bottom:18px}.numbers{display:flex;flex-wrap:wrap;gap:4px 6px;margin-top:16px;font-variant-numeric:tabular-nums}.numbers a{min-width:3rem;padding:6px 4px;text-align:center}
+
+footer{background:var(--stone);color:#fff;font-size:.9375rem}
+footer .in{padding-block:24px 32px}footer p{max-width:80ch}footer p+p{margin-top:8px}footer a:hover{color:#fff}
+
+@media(min-width:1000px){
+  .with-toc{display:grid;grid-template:auto 1fr/minmax(0,46rem) minmax(0,1fr);column-gap:56px}
+  .with-toc .toc{grid-area:1/2/3/3;align-self:start;position:sticky;top:20px;max-height:calc(100vh - 40px);overflow-y:auto;margin:0;border-width:0 0 0 1px;padding:2px 4px 2px 22px}
+}
+@media(max-width:600px){
+  .par,.alone,.star{padding-inline-start:0}
+  .no{position:static;float:inline-start;width:auto;margin-inline-end:.6em;line-height:1.95}
+}
+@media print{
+  header,.toc,.step,.crumbs,.skip,footer p:not(:first-child){display:none}
+  body{font-size:11pt}footer{background:none;color:inherit}
+}

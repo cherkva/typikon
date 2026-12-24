@@ -1,6 +1,6 @@
 # Типик на Българската православна църква
 
-The Typikon (church rule) of the Bulgarian Orthodox Church as Markdown text, made from a scan so that it can be searched, quoted and checked against the [church calendar](https://github.com/cherkva/calendar).
+The Typikon (church rule) of the Bulgarian Orthodox Church as Markdown text, made from a scan so that it can be searched, quoted and checked against the [church calendar](https://github.com/cherkva/calendar). It is published at https://cherkva.org/typikon/.
 
 Source: *Типик или църковен устав*, second edition, Synodal Publishing House, Sofia 1980. The Holy Synod approved the text on 18 March 1977.
 
@@ -18,12 +18,43 @@ Source: *Типик или църковен устав*, second edition, Synodal
 
 ## How to read the files
 
-- `⟦N⟧` marks the point where page N of the printed book begins. Quote that number. Pages 10, 64, 412 and 498 are not in the scan.
+- `⟦N⟧` marks the point where page N of the printed book begins. Pages 10, 64, 412 and 498 are not in the scan.
 - Bold and italic follow the print. Italic is mostly Church Slavonic. Words that the book prints with wide letter spacing are in bold.
 - Footnotes with a number (`[^1]`) are the book's own.
 - Footnotes named `ред` (`[^ред-1]`) are notes made for this edition. Most of them mark misprints: the text keeps what is printed, and the note says what was probably meant.
 - Spelling follows the print, including forms that vary from page to page.
 - Notes and corrections that someone wrote by hand in the scanned copy are left out.
+- A line such as `<!-- /may/21/ … -->` or `<!-- #3-liturgy -->` gives the text after it its address. See below.
+
+## Addresses
+
+Quote a rule by its day, case and service, not by its page:
+
+| What | Cited as | Address under `https://cherkva.org/typikon` |
+| --- | --- | --- |
+| A fixed day | Типик, 21 май, т. 3, литургия | `/may/21/#3-liturgy` |
+| A movable day | Типик, Неделя на слепия, утреня | `/pentecostarion/blind-man/#matins` |
+| An appendix | Типик, Приложение 4 | `/appendix/4/` |
+| Any paragraph | Типик, 21 май, § 7 | `/may/21/#p7` |
+| A printed page | Типик, с. 151 | `/page/151/` |
+
+The full list is at https://cherkva.org/typikon/addresses.txt. The book's references to itself are links to these addresses, and the printed words stay as they are. References to other books (the Menaion, the Horologion and so on) are plain text.
+
+Addresses are permanent. They are written in the text by hand and do not follow the headings, so a corrected heading breaks nothing. Paragraph numbers are counted on each page, and `npm test` compares them with [addresses.tsv](addresses.tsv):
+
+- To add a paragraph after § 7, put `<!-- #p7a -->` on the line before it. The numbers after it stay.
+- To join § 7 and § 8, put `<!-- #p7 #p8 -->` before the joined paragraph.
+- After adding an address, run `npm run lock`. It refuses to drop or move a published one.
+
+## The site
+
+```
+npm ci
+npm test         # every link opens a real place, no address is lost
+npm run build    # writes _site/
+```
+
+The scripts are in [site/](site/). GitHub Actions runs the tests on each pull request and publishes `main`.
 
 ## How the text was made
 
