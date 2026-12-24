@@ -1,0 +1,39 @@
+ocr-sample/gemini/page-007.md
+  s_aaec31d5ef1097::t_c623d87e13fe3c 1-13
+ocr-sample/gemini/page-036.md
+  s_aaec31d5ef1097::t_6398222fe10c7f 1-13
+ocr-sample/gemini/page-081.md
+  s_aaec31d5ef1097::t_fd6453827e5c70 1-13
+ocr-sample/gemini/page-105.md
+  s_aaec31d5ef1097::t_756b5147b73d96 1-9
+ocr-sample/gemini/page-171.md
+  s_aaec31d5ef1097::t_77e43e986d158f 1-11
+ocr-sample/gemini/page-189.md
+  s_aaec31d5ef1097::t_d8bbc651e41067 1-13
+ocr-sample/gemini/page-266.md
+  s_aaec31d5ef1097::t_2afb582e1322f6 1-11
+ocr-sample/gemini/page-325.md
+  s_aaec31d5ef1097::t_b66dc799c988b2 1-11
+ocr-sample/gemini/page-447.md
+  s_aaec31d5ef1097::t_ff1ffa0c0be41f 1-23
+ocr-sample/gemini/page-493.md
+  s_aaec31d5ef1097::t_9a155e8ce489a5 1-19
+ocr-sample/gemini/page-516.md
+  s_aaec31d5ef1097::t_0624897cb8636c 1-61
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "9d503c1ec70e4def941e3233c7078c411bf23945",
+  "prompts": {},
+  "sessions": {
+    "s_aaec31d5ef1097": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "da2a2000-8ae5-420d-aae3-b6c49c75676f",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "Nikolay Kolev <nikolay@users.noreply.github.com>"
+    }
+  }
+}
