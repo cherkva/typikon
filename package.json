@@ -1,0 +1,14 @@
+{
+  "name": "cherkva-typikon",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Builds https://cherkva.org/typikon from the Markdown text of the Typikon",
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "build": "node site/build.js",
+    "test": "node --test",
+    "lock": "node site/lock.js"
+  },
+  "dependencies": { "markdown-it": "15.2.1" }
+}
