@@ -36,6 +36,18 @@ function shell({ slug, title, description, main, canonical = slug && `${slug}/`,
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(description)}">
 <link rel="canonical" href="${SITE}${canonical}">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Черква">
+<meta property="og:locale" content="bg_BG">
+<meta property="og:title" content="${esc(title)}">
+<meta property="og:description" content="${esc(description)}">
+<meta property="og:url" content="${SITE}${canonical}">
+<meta property="og:image" content="${SITE}social/typikon-bg.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Типик: редът на богослужението за всеки празник и всеки случай. Отворена книга в църковна врата">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="${root}favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="${root}style.css">
 ${fontsFor(main).map(f => `<link rel="preload" href="${root}fonts/${f}.woff2" as="font" type="font/woff2" crossorigin>`).join('\n')}
@@ -43,8 +55,8 @@ ${head}</head>
 <body>
 <a class="skip" href="#text">Към текста</a>
 <header><div class="in">
-  <a class="name" href="${root}">Типик</a>
-  <nav aria-label="Сайт"><a href="https://cherkva.org/calendar/">Календар</a> <a href="https://cherkva.org/">Черква</a></nav>
+  <a class="name i i-book" href="${root}">Типик</a>
+  <nav aria-label="Сайт"><a class="i i-calendar" href="https://cherkva.org/calendar/">Календар</a> <a class="i i-church" href="https://cherkva.org/">Черква</a></nav>
 </div></header>
 ${main}
 <footer><div class="in">

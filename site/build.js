@@ -38,6 +38,6 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     mkdirSync(join(out, name, '..'), { recursive: true });
     writeFileSync(join(out, name), text);
   }
-  for (const f of ['style.css', 'favicon.svg', 'fonts']) cpSync(join(here, f), join(out, f), { recursive: true });
+  for (const f of ['style.css', 'favicon.svg', 'fonts', 'social']) cpSync(join(here, f), join(out, f), { recursive: true });
   console.log(`${files.size} files in ${out}`);
 }
