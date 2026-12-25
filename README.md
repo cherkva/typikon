@@ -54,7 +54,7 @@ npm test         # every link opens a real place, no address is lost
 npm run build    # writes _site/
 ```
 
-The scripts are in [site/](site/). GitHub Actions runs the tests on each pull request and publishes `main`.
+The scripts are in [site/](site/). The pages load nothing from other sites. The fonts in [site/fonts/](site/fonts/) are [Sofia Sans](https://github.com/lettersoup/Sofia-Sans) 5.3.1 from Fontsource, unchanged, and stay under the [SIL Open Font License](site/fonts/OFL.txt). GitHub Actions runs the tests on each pull request and publishes `main`.
 
 ## How the text was made
 

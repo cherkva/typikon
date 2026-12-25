@@ -21,19 +21,24 @@ const rootOf = slug => '../'.repeat(slug ? slug.split('/').length : 0) || './';
 const cut = (s, n) => s.length <= n ? s : `${s.slice(0, s.lastIndexOf(' ', n)).replace(/[\s,.:;—-]+$/, '')}…`;
 const join = parts => parts.filter(Boolean).join(', ');
 
+// Asked for right after the styles, or the browser would find them only once it has read those.
+const FONTS = ['sofia-sans-cyrillic', 'sofia-sans-latin', 'sofia-sans-extra-condensed-cyrillic', 'sofia-sans-extra-condensed-latin'];
+const ITALICS = ['sofia-sans-cyrillic-italic', 'sofia-sans-latin-italic'];
+const fontsFor = html => html.includes('<em>') ? [...FONTS, ...ITALICS] : FONTS;
+
 function shell({ slug, title, description, main, canonical = slug && `${slug}/`, head = '', root = rootOf(slug) }) {
   return `<!DOCTYPE html>
 <html lang="bg">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(description)}">
 <link rel="canonical" href="${SITE}${canonical}">
 <link rel="icon" href="${root}favicon.svg" type="image/svg+xml">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sofia+Sans:ital,wght@0,400;0,600;0,700;1,400;1,700&family=Sofia+Sans+Extra+Condensed:wght@800&display=swap">
 <link rel="stylesheet" href="${root}style.css">
+${fontsFor(main).map(f => `<link rel="preload" href="${root}fonts/${f}.woff2" as="font" type="font/woff2" crossorigin>`).join('\n')}
 ${head}</head>
 <body>
 <a class="skip" href="#text">Към текста</a>
