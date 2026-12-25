@@ -2,6 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { site } from '../site/build.js';
+import { ALSO } from '../site/names.js';
 import { broken, current, likeness, locked } from '../site/lock.js';
 
 const SITE_FOLDER = new URL('../site/', import.meta.url);
@@ -39,6 +40,48 @@ test('the pages load nothing from other sites', () => {
   // The icons are drawings inside the styles. The w3.org address in them is the name of the SVG format, and nothing is loaded from it.
   const own = ['https://cherkva.org/typikon/', "xmlns='http://www.w3.org/2000/svg'"];
   assert.deepEqual([...loads, css].filter(s => /(https?:)?\/\//.test(own.reduce((t, o) => t.replaceAll(o, ''), s))), []);
+});
+
+test('the only file from outside this repository is the calendar, and it is there for the days', () => {
+  const scripts = new Map([...files].filter(([f]) => f.endsWith('.html')).map(([f, html]) => [f, [...html.matchAll(/<script defer src="([^"]+)"/g)].map(m => m[1])]));
+  const wrong = [...scripts].filter(([f, list]) => {
+    const root = '../'.repeat(f.split('/').length - 1) || './';
+    return list.length && list.join() !== `/calendar/bg-orthodox-calendar.js,${root}script.js`;
+  });
+  assert.deepEqual(wrong, []);
+  assert.ok(existsSync(new URL('script.js', SITE_FOLDER)));
+  const dated = [...scripts].filter(([, list]) => list.length).map(([f]) => f);
+  for (const f of ['index.html', 'may/21/index.html', 'triodion/great-friday/index.html', 'pentecostarion/pascha/index.html']) assert.ok(dated.includes(f), f);
+  for (const f of ['may/index.html', 'general/weekdays/index.html', 'appendix/1/index.html', 'page/64/index.html']) assert.ok(!dated.includes(f), f);
+});
+
+test('the front page finds a day by the names that people use', () => {
+  const home = files.get('index.html');
+  for (const [slug, name] of Object.entries(ALSO)) assert.ok(home.includes(`<li data-also="${name}"><a href="./${slug}/">`), slug);
+});
+
+test('a printed case is a heading, and its words stay as they are', () => {
+  const headings = f => [...files.get(f).matchAll(/<span class="case" role="heading" aria-level="(\d)">([\s\S]*?)<\/span>(?=[^<]|<\/p>|<sup|<em>|<a )/g)].map(m => [+m[1], m[2].replace(/<[^>]+>/g, '')]);
+  const may = headings('may/21/index.html');
+  assert.deepEqual(may[2], [2, '3. КОГАТО 21 МАЙ СЕ СЛУЧИ В ДЕЛНИЧНИ ДНИ (до Отдание на Пасха),']);
+  assert.match(files.get('may/21/index.html').replace(/<[^>]+>/g, ''), /\(до Отдание на Пасха\), редът е следният:/);
+  // Case 1 of part II is one level below the part.
+  assert.deepEqual(headings('may/2/index.html').filter(([, text]) => /^II?\. /.test(text)).map(([level]) => level), [2, 2]);
+  assert.ok(headings('may/2/index.html').some(([level, text]) => level === 3 && text.startsWith('1. ')));
+  const all = [...files.keys()].filter(f => f.endsWith('.html')).reduce((n, f) => n + files.get(f).split('class="case"').length - 1, 0);
+  assert.ok(all > 250, `${all} cases`);
+});
+
+test('a page of the text says how it was read, and a long one leads back to its list', () => {
+  const texts = [...files].filter(([, html]) => html.split('<div class="body">')[1]?.includes('class="par"'));
+  assert.ok(texts.length > 130);
+  assert.deepEqual(texts.filter(([, html]) => !html.includes('<p class="made">Текстът е разчетен с изкуствен интелект')).map(([f]) => f), []);
+  assert.deepEqual(texts.filter(([, html]) => html.includes('class="toc"') !== html.includes('class="back" href="#contents"')).map(([f]) => f), []);
+});
+
+test('from a printed page one can go to the pages beside it', () => {
+  const beside = n => [...files.get(`page/${n}/index.html`).matchAll(/<a rel="(prev|next)" href="\.\.\/\.\.\/page\/(\d+)\/"/g)].map(m => +m[2]);
+  assert.deepEqual([beside(1), beside(3), beside(64), beside(151), beside(521)], [[3], [1, 5], [63, 65], [150, 152], [520]]);
 });
 
 test('every font in the styles is in the repository, and the other way round', () => {

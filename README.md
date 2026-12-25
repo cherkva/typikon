@@ -54,7 +54,10 @@ npm test         # every link opens a real place, no address is lost
 npm run build    # writes _site/
 ```
 
-The scripts are in [site/](site/). The pages load nothing from other sites. The fonts in [site/fonts/](site/fonts/) are [Sofia Sans](https://github.com/lettersoup/Sofia-Sans) 5.3.1 from Fontsource, unchanged, and stay under the [SIL Open Font License](site/fonts/OFL.txt). GitHub Actions runs the tests on each pull request and publishes `main`.
+The scripts are in [site/](site/). The pages load nothing from other sites. The front page and the pages of days load one file that is not in this repository: `/calendar/bg-orthodox-calendar.js`, which [cherkva/calendar](https://github.com/cherkva/calendar) publishes at the same address, cherkva.org. From it `site/script.js` takes the rule for today, the next date of each page and the folk names for the search. Where the file is missing, only the dates are missing. Everyday names that the calendar does not use, such as Коледа, are in `ALSO` in [site/names.js](site/names.js).
+
+The opening of a case, which the book prints in bold inside its paragraph, is marked as a heading on the page. Its words and its place stay as printed.
+ The fonts in [site/fonts/](site/fonts/) are [Sofia Sans](https://github.com/lettersoup/Sofia-Sans) 5.3.1 from Fontsource, unchanged, and stay under the [SIL Open Font License](site/fonts/OFL.txt). GitHub Actions runs the tests on each pull request and publishes `main`.
 
 Every page has `og:` tags, so that Facebook, Viber and the like show its title and a picture beside a link. The picture, `site/social/typikon-bg.png`, is drawn by `social/make.js` in [cherkva/calendar](https://github.com/cherkva/calendar). Give a changed picture a new name, because Facebook keeps the old one under the old address.
 
