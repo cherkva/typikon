@@ -2,7 +2,7 @@
 // works from another address or from a folder.
 import MarkdownIt from 'markdown-it';
 import { MARK, plain } from './parse.js';
-import { FILES, SITE, anchorName, pageName, plainCase, service } from './names.js';
+import { ALSO, FILES, SITE, anchorName, pageName, plainCase, service } from './names.js';
 
 export const MISSING = new Set([2, 4, 6, 10, 64, 412, 498]);
 export const LAST_PAGE = 521;
@@ -25,6 +25,12 @@ const join = parts => parts.filter(Boolean).join(', ');
 const FONTS = ['sofia-sans-cyrillic', 'sofia-sans-latin', 'sofia-sans-extra-condensed-cyrillic', 'sofia-sans-extra-condensed-latin'];
 const ITALICS = ['sofia-sans-cyrillic-italic', 'sofia-sans-latin-italic'];
 const fontsFor = html => html.includes('<em>') ? [...FONTS, ...ITALICS] : FONTS;
+
+// The dates come from the calendar's own file. It is at the same site, outside this repository. Where it is missing, the pages only lack the dates.
+const scripts = root => `<script defer src="/calendar/bg-orthodox-calendar.js"></script>
+<script defer src="${root}script.js"></script>
+`;
+const NO_SCRIPT = '<noscript><style>.scripted{display:none!important}</style></noscript>\n';
 
 function shell({ slug, title, description, main, canonical = slug && `${slug}/`, head = '', root = rootOf(slug) }) {
   return `<!DOCTYPE html>
@@ -61,7 +67,7 @@ ${head}</head>
 ${main}
 <footer><div class="in">
   <p>Текстът е от „Типик или църковен устав“, второ издание, Синодално издателство, София, 1980. Думите на книгата са запазени, както са отпечатани. Бележките с „ред.“ са добавени тук.</p>
-  <p>Текстът е разчетен от сканирано копие с помощта на изкуствен интелект и не е прочетен изцяло от човек. При съмнение вижте печатната книга. За грешка пишете <a href="https://github.com/cherkva/typikon/issues">на страницата на проекта</a>.</p>
+  <p id="made">Текстът е разчетен от сканирано копие с помощта на изкуствен интелект и не е прочетен изцяло от човек. При съмнение вижте печатната книга. За грешка пишете <a href="https://github.com/cherkva/typikon/issues">на страницата на проекта</a>.</p>
   <p>Независим проект, а не официален сайт на Българската православна църква.</p>
 </div></footer>
 </body>
@@ -94,6 +100,19 @@ export function renderPage(page, { crumbs, prev, next, list = '' }) {
     ? page.blocks.findIndex(b => b.type === 'heading' && plain(b.src).toLowerCase().includes(page.title.toLowerCase()))
     : page.blocks[first].type === 'heading' ? first : -1;
   const top = main < 0 ? 1 : /^#+/.exec(page.blocks[main].src)[0].length;
+  const toc = contents(page);
+  // The level of the last heading, and the cases that the next one can belong to: 2-a belongs to 2.
+  let above = 1, cases = [];
+  const withCase = b => {
+    const id = b.ids.find(x => !service(x));
+    const [, mark, text] = /^((?:⟦\d+⟧ ?)?)([\s\S]*)$/.exec(b.src);
+    const end = toc && id && !page.slug.startsWith('appendix/') ? caseEnd(text) : 0;
+    if (!end) return b.src;
+    cases = cases.filter(c => id.startsWith(`${c}-`));
+    const level = Math.min(6, above + 1 + cases.length);
+    cases.push(id);
+    return `${mark}<span class="case" role="heading" aria-level="${level}">${text.slice(0, end)}</span>${text.slice(end)}`;
+  };
   const html = page.blocks.map((b, i) => {
     const [id, ...more] = b.ids;
     const extra = more.map(x => `<span id="${x}"></span>`).join('');
@@ -104,10 +123,11 @@ export function renderPage(page, { crumbs, prev, next, list = '' }) {
       const [, hashes, text] = /^(#+) ([\s\S]*)$/.exec(b.src);
       if (page.front && i !== main) return `<p class="part"${attr}>${extra}${inline(text)}</p>`;
       const level = i === main ? 1 : Math.min(6, Math.max(2, hashes.length - top + 1));
+      [above, cases] = [level, []];
       return `<h${level}${attr}>${extra}${inline(text)}</h${level}>`;
     }
     const cite = join([`Типик, ${name}`, (id && anchorName(id)) || `§ ${b.p[0].slice(1)}`]);
-    const inner = b.type === 'table' ? md.render(b.src.replace(/\[\^([^\]]+)\]/g, m => inline(m)), env) : `<p>${inline(b.src)}</p>`;
+    const inner = b.type === 'table' ? md.render(b.src.replace(/\[\^([^\]]+)\]/g, m => inline(m)), env) : `<p>${inline(withCase(b))}</p>`;
     return `<div class="par"${attr}>${extra}${b.p.map(p => `<span id="${p}"></span>`).join('')}<a class="no" href="#${id ?? b.p[0]}" title="${esc(cite)}">§${b.p[0].slice(1)}</a>${inner}</div>`;
   });
   const split = page.front && main < 0 ? html.length : main + 1;
@@ -116,26 +136,43 @@ export function renderPage(page, { crumbs, prev, next, list = '' }) {
 
   const notes = used.map(label =>
     `<li id="note-${noteId(label)}"><a href="#ref-${noteId(label)}" title="Обратно към текста">${noteName(label)}</a> ${md.renderInline(page.notes.get(label), env)}</li>`);
-  const toc = contents(page);
   const step = (p, rel, arrow) => p ? `<a rel="${rel}" href="${root}${p.slug}/"><span>${arrow}</span> ${esc(label(p))}</a>` : '<span></span>';
+  const dated = DATED.has(page.slug.split('/')[0]) && page.slug.includes('/');
   return shell({
-    slug: page.slug, title: `${full} | Типик`,
+    slug: page.slug, title: `${full} | Типик`, head: dated ? NO_SCRIPT + scripts(root) : '',
     description: `${full}. ${cut(plain(page.blocks.find(b => b.type === 'text')?.src ?? 'Типик на Българската православна църква'), 150)}`,
     main: `<main class="in page">
 <nav class="crumbs" aria-label="Къде сте"><a href="${root}">Типик</a>${crumbs.map(p => ` <span aria-hidden="true">›</span> <a href="${root}${p.slug}/">${esc(p.title)}</a>`).join('')}</nav>
 <article id="text"${toc ? ' class="with-toc"' : ''}>
 <div class="head">
 ${head}
-</div>
+${dated ? '<p class="when scripted"></p>\n' : ''}${body.includes('class="par"') ? '<p class="made">Текстът е разчетен с изкуствен интелект и не е прочетен изцяло от човек. <a href="#made">Повече</a></p>\n' : ''}</div>
 ${toc}
 <div class="body">
 ${body}
-${list}${notes.length ? `<section class="notes"><h2>Бележки</h2>\n<ul>\n${notes.join('\n')}\n</ul></section>` : ''}
+${toc && `<a class="back" href="#contents">${/href="#\d+"/.test(toc) ? 'Към случаите' : 'Към списъка'}</a>\n`}${list}${notes.length ? `<section class="notes"><h2>Бележки</h2>\n<ul>\n${notes.join('\n')}\n</ul></section>` : ''}
 </div>
 </article>
 ${prev || next ? `<nav class="step" aria-label="Съседни страници">${step(prev, 'prev', '←')}${step(next, 'next', '→')}</nav>` : ''}
 </main>`
   });
+}
+
+// The pages of days, which the calendar has dates for.
+const DATED = new Set(FILES.filter(f => f.of || /^(triodion|pentecostarion)$/.test(f.slug)).map(f => f.slug));
+
+// Where the printed heading of a case ends inside its paragraph. The book sets it in bold at the start of the text:
+// '3. **КОГАТО 21 МАЙ СЕ СЛУЧИ В ПЕТЪК,** редът е следният:'. A short paragraph is a heading as a whole.
+// 0 means that the paragraph has no such opening.
+function caseEnd(text) {
+  const bold = String.raw`\*\*(?:[^*]|\*(?!\*))+\*\*`;
+  const item = /^(?:(?:\d+\p{L}?|[IVX]+|\p{L})\\?[.)] )?/u.exec(text)[0].length;
+  const first = new RegExp(`^(?:[^*.⟦[]{0,60}[^*.⟦[\\s] )?${bold}`, 'u').exec(text.slice(item));
+  if (!first) return text.length < 90 ? text.length : 0;
+  let end = item + first[0].length;
+  const more = new RegExp(`^,? (?:\\([^)*]*\\),? )?или (?:[^*.\\s]+ ){0,3}${bold}`, 'u');
+  for (let m; (m = more.exec(text.slice(end))); ) end += m[0].length;
+  return end;
 }
 
 const label = page => {
@@ -160,7 +197,7 @@ function contents(page) {
     return (services.length ? `<p class="services">${services.map(link).join(' ')}</p>` : '') +
       (rest.length ? `<ul>${rest.map(i => `<li>${link(i)}${show(i.items)}</li>`).join('')}</ul>` : '');
   };
-  return `<nav class="toc" aria-label="На тази страница"><h2>На тази страница</h2>${show(top)}</nav>`;
+  return `<nav class="toc" id="contents" aria-label="На тази страница"><h2>На тази страница</h2>${show(top)}</nav>`;
 }
 
 // The opening of a case up to its first full stop, without 'the order is as follows'.
@@ -171,35 +208,36 @@ function caseName(src) {
   return name.length > 5 ? name : text.replace(/[.:]$/, '');
 }
 
-const listOf = (pages, root) => `<ul class="list">${pages.map(p => {
+const listOf = (pages, root, also = {}) => `<ul class="list">${pages.map(p => {
   const name = pageName(p.slug, p.title);
-  return `<li><a href="${root}${p.slug}/">${name === p.title ? esc(name) : `<b>${esc(name)}</b> ${esc(p.title)}`}</a></li>`;
+  return `<li${also[p.slug] ? ` data-also="${also[p.slug]}"` : ''}><a href="${root}${p.slug}/">${name === p.title ? esc(name) : `<b>${esc(name)}</b> ${esc(p.title)}`}</a></li>`;
 }).join('')}</ul>`;
 
 export const renderGroup = (page, children, around) =>
   renderPage(page, { crumbs: [], ...around, list: `<div class="group">${listOf(children, rootOf(page.slug))}</div>` });
 
 export function renderHome(pages, childrenOf) {
-  const book = slug => listOf([pages.get(slug)], './');
-  const groups = FILES.filter(f => f.slug).map(f => `<section><h2><a href="${f.slug}/">${esc(f.name)}</a></h2>${listOf(childrenOf(f.slug), './')}</section>`);
+  const groups = FILES.filter(f => f.slug).map(f => `<section><h2><a href="${f.slug}/">${esc(f.name)}</a></h2>${listOf(childrenOf(f.slug), './', ALSO)}</section>`);
+  const jump = FILES.filter(f => DATED.has(f.slug)).map(f => `<a href="${f.slug}/">${esc(f.name)}</a>`);
   return shell({
     slug: '', title: 'Типик на Българската православна църква',
     description: 'Пълният текст на Типика (София, 1980) по дни, случаи и служби, с постоянен адрес за всяко правило.',
+    head: NO_SCRIPT + scripts('./'),
     main: `<main class="in home" id="text">
 <h1>Типик или църковен устав</h1>
 <p class="lead">Редът на богослужението за всеки празник и всеки случай, в който той може да се падне. Всяко правило има свой постоянен адрес, към който може да се сочи.</p>
+<p class="made" lang="en">The Typikon is in Bulgarian only. The <a href="https://cherkva.org/calendar/?lang=en">calendar</a> is also in English.</p>
+<section class="today scripted" id="today"></section>
+<form class="search scripted" id="search" role="search"><label for="q">Намерете ден или празник</label>
+<input id="q" type="search" enterkeyhint="go" placeholder="21 май, Никулден, Цветница" aria-describedby="found"></form>
+<p class="found scripted" id="found" role="status"></p>
+<nav class="months" aria-label="По време от годината">${jump.join(' ')}</nav>
 <form id="find" action="page/"><label for="n">Страница от печатната книга</label> <input id="n" name="n" type="number" inputmode="numeric" min="1" max="${LAST_PAGE}" required> <button>Отвори</button></form>
 <div class="groups">
 <section><h2>Начало на книгата</h2>${listOf(['title-page', 'preface', 'contents'].map(s => pages.get(s)), './')}</section>
 ${groups.join('\n')}
 </div>
-</main>
-<script>
-document.getElementById('find').addEventListener('submit', e => {
-  e.preventDefault();
-  location.href = 'page/' + e.target.n.valueAsNumber + '/';
-});
-</script>`
+</main>`
   });
 }
 
@@ -208,15 +246,18 @@ document.getElementById('find').addEventListener('submit', e => {
 export function renderPrinted(n, places, pages) {
   const slug = `page/${n}`, root = rootOf(slug);
   const href = p => `${root}${p.slug}/${p.id ? `#${p.id}` : ''}`;
-  const near = [n - 1, n + 1].filter(x => x > 0 && x <= LAST_PAGE).map(x => `<a href="${root}page/${x}/">стр. ${x}</a>`).join(' и ');
+  const beside = by => { let x = n + by; while (MISSING.has(x)) x += by; return x > 0 && x <= LAST_PAGE ? x : 0; };
+  const link = (x, rel, text) => x ? `<a rel="${rel}" href="${root}page/${x}/">${text}</a>` : '<span></span>';
+  const [before, after] = [beside(-1), beside(1)];
   const [one] = places ?? [];
-  const what = !places ? `<p>Тази страница не е в сканираното копие. Вижте ${near}.</p>` : `<p>На тази страница от печатната книга са:</p>
+  const what = !places ? '<p>Тази страница не е в сканираното копие.</p>' : `<p>На тази страница от печатната книга са:</p>
 <ul class="list">${places.map((p, i) => `<li><a href="${href(p)}">${esc(label(pages.get(p.slug)))}</a>${p.id && i === 0 && places.length > 1 ? ' (продължение)' : ''}</li>`).join('')}</ul>`;
   const go = places?.length === 1 ? `<meta http-equiv="refresh" content="0; url=${href(one)}">\n` : '';
   return shell({
     slug, title: `Стр. ${n} | Типик`, description: `Страница ${n} от печатния Типик (София, 1980).`,
     canonical: go ? `${one.slug}/` : `${slug}/`, head: go,
-    main: `<main class="in printed" id="text"><h1>Страница ${n}</h1>\n${what}</main>`
+    main: `<main class="in printed" id="text"><h1>Страница ${n}</h1>\n${what}
+<nav class="step" aria-label="Съседни страници">${link(before, 'prev', `<span>←</span> Страница ${before}`)}${link(after, 'next', `<span>→</span> Страница ${after}`)}</nav></main>`
   });
 }
 

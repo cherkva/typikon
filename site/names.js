@@ -45,6 +45,13 @@ export function service(anchor) {
   return { name: SERVICES[name] + (day ? ` в ${DAYS[day]}` : ''), of };
 }
 
+// Everyday names that neither the book nor the calendar uses for these days. Only the search on the front page reads them.
+export const ALSO = {
+  'september/8': 'Малка Богородица', 'december/25': 'Коледа', 'february/1': 'Трифон Зарезан', 'august/15': 'Голяма Богородица',
+  'triodion/meatfare-sunday': 'Месни заговезни', 'triodion/cheesefare-sunday': 'Сирни заговезни', 'triodion/holy-week': 'Страстна седмица',
+  'pentecostarion/pentecost': 'Света Троица'
+};
+
 // How a page is named in a citation: '21 май', 'Приложение 4', 'Неделя на слепия'.
 export function pageName(slug, title) {
   const [group, rest] = slug.split('/');
