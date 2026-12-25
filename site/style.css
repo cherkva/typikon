@@ -36,6 +36,12 @@ header :focus-visible,footer :focus-visible{outline-color:#fff}
 .name{font-size:2.25rem}
 header nav{display:flex;gap:20px;font-weight:600}
 
+/* Icons: class="i i-print". They take the colour and the size of the text, and stay when a script changes the words beside them. */
+.i::before{content:"";display:inline-block;flex:none;width:1.125em;height:1.125em;margin-inline-end:.45em;vertical-align:-.19em;background:var(--ic,currentColor);-webkit-mask:var(--i) center/contain no-repeat;mask:var(--i) center/contain no-repeat;forced-color-adjust:none}
+.i-book{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill-rule='evenodd' d='M7.3 3.7Q4.5 1.8 .8 2.3V12.9Q4.5 12.4 7.3 14.3zM8.7 3.7Q11.5 1.8 15.2 2.3V12.9Q11.5 12.4 8.7 14.3z'/%3E%3C/svg%3E")}
+.i-calendar{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill-rule='evenodd' d='M3.5 1h2v1h5V1h2v1H15v3.5H1V2h2.5zM1 6.5h14V15H1zM3.5 8.5v1.7h2V8.5zm3.5 0v1.7h2V8.5zm3.5 0v1.7h2V8.5zm-7 3v1.7h2v-1.7zm3.5 0v1.7h2v-1.7z'/%3E%3C/svg%3E")}
+.i-church{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill-rule='evenodd' d='M1 9V8a7 7 0 0 1 14 0v1h-4V8a3 3 0 0 0-6 0v1zM1 10h4v2.3H1zM11 10h4v2.3h-4zM1 13.3h4V16H1zM11 13.3h4V16h-4z'/%3E%3C/svg%3E")}
+
 main{padding-block:28px 56px}
 h1{font-size:clamp(2.125rem,1.4rem + 2.6vw,3.25rem)}
 .crumbs{color:var(--soft);font-size:1rem;margin-bottom:14px}

@@ -56,6 +56,8 @@ npm run build    # writes _site/
 
 The scripts are in [site/](site/). The pages load nothing from other sites. The fonts in [site/fonts/](site/fonts/) are [Sofia Sans](https://github.com/lettersoup/Sofia-Sans) 5.3.1 from Fontsource, unchanged, and stay under the [SIL Open Font License](site/fonts/OFL.txt). GitHub Actions runs the tests on each pull request and publishes `main`.
 
+Every page has `og:` tags, so that Facebook, Viber and the like show its title and a picture beside a link. The picture, `site/social/typikon-bg.png`, is drawn by `social/make.js` in [cherkva/calendar](https://github.com/cherkva/calendar). Give a changed picture a new name, because Facebook keeps the old one under the old address.
+
 ## How the text was made
 
 Claude transcribed each page by eye from its image. Gemini read the same pages separately. The two readings were then compared, and the differences that were not plain misreadings were checked on the scan.
