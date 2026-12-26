@@ -48,10 +48,10 @@ function shell({ slug, title, description, main, canonical = slug && `${slug}/`,
 <meta property="og:title" content="${esc(title)}">
 <meta property="og:description" content="${esc(description)}">
 <meta property="og:url" content="${SITE}${canonical}">
-<meta property="og:image" content="${SITE}social/typikon-bg.png">
+<meta property="og:image" content="${SITE}social/typikon-bg-v2.png">
 <meta property="og:image:type" content="image/png">
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="630">
+<meta property="og:image:width" content="2400">
+<meta property="og:image:height" content="1260">
 <meta property="og:image:alt" content="Типик: редът на богослужението за всеки празник и всеки случай. Отворена книга в църковна врата">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="${root}favicon.svg" type="image/svg+xml">
